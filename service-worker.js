@@ -1,5 +1,5 @@
-const CACHE = 'mis-cecinas-v2';
-const FILES = ['./', './index.html', './Mis%20cecinas.html', './manifest.json', './logo_192x192.png', './logo_512x512.png'];
+const CACHE = 'mis-cecinas-v3';
+const FILES = ['./', './index.html', './Mis%20cecinas.html', './manifest.json', './logo_192x192.png', './logo_512x512.png', './apple-touch-icon.png', './favicon-32x32.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).catch(()=>{}));
   self.skipWaiting();
