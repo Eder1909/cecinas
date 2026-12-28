@@ -50,6 +50,7 @@ small,.vacio{color:var(--soft)}
 <datalist id="clientes"></datalist>
 <select id="sel" aria-label="Producto" required></select>
 <input id="cant" type="number" min="0.01" step="0.01" placeholder="Cantidad" required>
+<label id="cajaEsp" class="campo" hidden>Precio para este cliente<input id="pesp" type="number" min="1" step="1"></label>
 <input id="fec" type="date" aria-label="Fecha del pedido" required>
 <button class="p">Agregar al pedido</button>
 </form>
@@ -113,6 +114,15 @@ async function devolver(it){
   if(p&&p.uni===it.uni)await guardar('productos',it.pid,{...p,stock:num(p.stock+it.cant)});
 }
 
+const conPrecioEspecial=p=>!!p&&['arrollado','pernil','costillar ahumado'].includes(p.nombre.trim().toLowerCase());
+let claveEsp='';
+function precioCliente(){
+  const p=data.productos[$('sel').value],ver=conPrecioEspecial(p),cli=$('cli').value.trim().toLowerCase();
+  $('cajaEsp').hidden=!ver;$('pesp').required=ver;$('pesp').disabled=!ver;
+  const clave=ver?JSON.stringify([$('sel').value,cli,p.precio,p.especiales?.[cli]]):'';
+  if(clave!==claveEsp){claveEsp=clave;$('pesp').value=ver?(p.especiales?.[cli]??p.precio):''}
+}
+
 async function copiar(b,texto){
   try{await navigator.clipboard.writeText(texto)}catch(e){
     const a=el('textarea');a.value=texto;document.body.append(a);a.select();
@@ -144,7 +154,7 @@ function editar(id,p,f){
     const nombre=nom.value.trim();
     if(!nombre||stk.value===''||pre.value===''||+stk.value<0||+pre.value<0){aviso('Completa todos los campos con valores válidos.');return}
     if(Object.entries(data.productos).some(([k,x])=>k!==id&&x.nombre.toLowerCase()===nombre.toLowerCase())){aviso('Ya existe un producto con ese nombre.');return}
-    await guardar('productos',id,{nombre,stock:num(+stk.value),uni:uni.value,precio:+pre.value});
+    await guardar('productos',id,{...data.productos[id],nombre,stock:num(+stk.value),uni:uni.value,precio:+pre.value});
   });
   no.onclick=()=>pintar();
   panel.append(ok,no);f.append(panel);nom.focus();
@@ -155,6 +165,7 @@ function pintar(){
   const sel=$('sel'),antes=sel.value;
   sel.replaceChildren(new Option('Elegir producto',''),...prods.filter(([,p])=>p.stock>0).map(([id,p])=>new Option(`${p.nombre}: ${plata(p.precio)} (quedan ${p.stock} ${p.uni})`,id)));
   sel.value=data.productos[antes]?.stock>0?antes:'';
+  precioCliente();
 
   $('productos').replaceChildren(...prods.map(([id,p])=>{
     const f=el('div',null,'item fila');
@@ -241,7 +252,7 @@ $('fs').onsubmit=e=>{e.preventDefault();hacer(async()=>{
   const id=Object.keys(data.productos).find(k=>data.productos[k].nombre.toLowerCase()===nombre.toLowerCase())||nuevoId();
   const anterior=data.productos[id];
   const stock=$('stk').value===''?(anterior?.stock??0):num(+$('stk').value);
-  await guardar('productos',id,{nombre,stock,uni:$('uni').value,precio:+$('pre').value});
+  await guardar('productos',id,{...anterior,nombre,stock,uni:$('uni').value,precio:+$('pre').value});
   e.target.reset();
 })};
 
@@ -249,11 +260,15 @@ $('fp').onsubmit=e=>{e.preventDefault();hacer(async()=>{
   const nombre=$('cli').value.trim(),pid=$('sel').value,p=data.productos[pid],cant=num(+$('cant').value);
   if(!nombre||!p||!(cant>0))return;
   if(cant>p.stock)throw alertaStock(p);
+  const especial=conPrecioEspecial(p),precio=especial?+$('pesp').value:p.precio;
+  if(!(precio>0))return;
+  const especiales={...p.especiales};
+  if(especial){const c=nombre.toLowerCase();if(precio===p.precio)delete especiales[c];else especiales[c]=precio}
   const hallado=Object.entries(data.pedidos).find(([k,o])=>!o.pagado&&o.nombre.toLowerCase()===nombre.toLowerCase()&&fechaDe(k,o)===$('fec').value);
   const [id,o]=hallado||[nuevoId(),{nombre,fecha:$('fec').value,pagado:false,items:[]}];
-  await guardar('pedidos',id,{...o,items:[...o.items,{pid,nombre:p.nombre,uni:p.uni,precio:p.precio,cant}]});
-  await guardar('productos',pid,{...p,stock:num(p.stock-cant)});
-  $('cant').value='';$('sel').value='';
+  await guardar('pedidos',id,{...o,items:[...o.items,{pid,nombre:p.nombre,uni:p.uni,precio,cant}]});
+  await guardar('productos',pid,{...p,especiales,stock:num(p.stock-cant)});
+  $('cant').value='';$('sel').value='';precioCliente();
 })};
 // Stock insuficiente: se muestra después del manejo de errores
 function alertaStock(p){setTimeout(()=>aviso(`Solo quedan ${p.stock} ${p.uni} de ${p.nombre}.`),0);return new Error('stock')}
@@ -266,6 +281,7 @@ for(const [b,v] of vistas)$(b).onclick=()=>{
 $('fec').value=dia(new Date());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 $('orden').onchange=pintar;
+$('sel').onchange=$('cli').oninput=precioCliente;
 
 (async()=>{
   try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
