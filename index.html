@@ -73,6 +73,9 @@ small,.vacio{color:var(--soft)}
 <button class="p">Guardar producto</button>
 </form>
 <p><small>Usa “Editar” para cambiar nombre, cantidad, unidad o precio, y “Sumar stock” para aumentar existencias.</small></p>
+<h2><label for="buscar">Buscar productos</label></h2>
+<div class="fila"><input id="buscar" type="search" placeholder="Escribe el nombre del producto" autocomplete="off"></div>
+<p id="sinres" class="vacio" role="status"></p>
 <div id="productos"></div>
 </section>
 </main>
@@ -169,6 +172,7 @@ function pintar(){
 
   $('productos').replaceChildren(...prods.map(([id,p])=>{
     const f=el('div',null,'item fila');
+    f.dataset.nombre=p.nombre;
     const sumar=el('button','＋ Sumar stock');
     sumar.type='button';
     sumar.onclick=()=>{
@@ -203,6 +207,7 @@ function pintar(){
     return f;
   }));
   if(!prods.length)$('productos').append(el('p','Agrega tu primer producto arriba.','vacio'));
+  filtrar();
 
   const peds=Object.entries(data.pedidos).sort((a,b)=>a[1].pagado-b[1].pagado||a[1].nombre.localeCompare(b[1].nombre));
   let debe=0,pagado=0;
@@ -280,6 +285,19 @@ for(const [b,v] of vistas)$(b).onclick=()=>{
 
 $('fec').value=dia(new Date());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+// Busca sin distinguir mayúsculas ni tildes (la ñ también equivale a n)
+function filtrar(){
+  const limpio=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const q=limpio($('buscar').value),filas=[...$('productos').querySelectorAll('[data-nombre]')];
+  filas.forEach(f=>f.hidden=!limpio(f.dataset.nombre).includes(q));
+  // Primero los que empiezan así, luego los que tienen una palabra que empieza así, al final el resto
+  const puesto=f=>{const n=limpio(f.dataset.nombre);return !q||n.startsWith(q)?0:(' '+n).includes(' '+q)?1:2};
+  filas.sort((x,y)=>puesto(x)-puesto(y)||x.dataset.nombre.localeCompare(y.dataset.nombre));
+  $('productos').append(...filas);
+  $('sinres').textContent=q&&filas.every(f=>f.hidden)?'No hay productos con ese nombre.':'';
+}
+$('buscar').oninput=filtrar;
+
 $('orden').onchange=pintar;
 $('sel').onchange=$('cli').oninput=precioCliente;
 
