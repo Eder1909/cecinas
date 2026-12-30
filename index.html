@@ -40,7 +40,9 @@ small,.vacio{color:var(--soft)}
 </head>
 <body>
 <main>
-<h1>Mis cecinas</h1>
+<div class="fila"><h1 style="flex:1">Mis cecinas</h1><button id="cfg" aria-expanded="false">⚙ Configuración</button></div>
+<div id="panelCfg" class="item" hidden><label class="campo">Apariencia<select id="tema"><option value="">Automático (según el teléfono)</option><option value="light">Modo claro</option><option value="dark">Modo oscuro</option></select></label>
+<label class="fila" style="margin-top:12px"><input id="verKg" type="checkbox" style="flex:none"> Usar kg en Pernil, Arrollado y Costillar Ahumado</label></div>
 <nav><button id="tp" aria-pressed="true">Pedidos</button><button id="ts" aria-pressed="false">Productos</button><button id="td" aria-pressed="false">Me deben</button></nav>
 <div id="aviso" role="status">Cargando…</div>
 
@@ -49,8 +51,8 @@ small,.vacio{color:var(--soft)}
 <input id="cli" placeholder="Nombre del cliente" list="clientes" required>
 <datalist id="clientes"></datalist>
 <select id="sel" aria-label="Producto" required></select>
+<select id="pieza" aria-label="Pieza" hidden disabled></select>
 <input id="cant" type="number" min="0.01" step="0.01" placeholder="Cantidad" required>
-<label id="cajaEsp" class="campo" hidden>Precio para este cliente<input id="pesp" type="number" min="1" step="1"></label>
 <input id="fec" type="date" aria-label="Fecha del pedido" required>
 <button class="p">Agregar al pedido</button>
 </form>
@@ -82,7 +84,7 @@ small,.vacio{color:var(--soft)}
 <script>
 const $=id=>document.getElementById(id);
 const data={productos:{},pedidos:{}};
-const catalogoInicial=[{'nombre': 'Pernil', 'stock': 0, 'uni': 'kg', 'precio': 10500}, {'nombre': 'Arrollado', 'stock': 0, 'uni': 'kg', 'precio': 16300}, {'nombre': 'Costillar Ahumado', 'stock': 0, 'uni': 'kg', 'precio': 18600}, {'nombre': 'Despunte Rionajo', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'Despunte Salame', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'riojano laminado', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'Salamin Paprika', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Prietas con nuez', 'stock': 0, 'uni': 'un', 'precio': 5500}, {'nombre': 'Butifarra', 'stock': 0, 'uni': 'un', 'precio': 5500}, {'nombre': 'Chorizo picante', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Tocino Laminado', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Chorizo Argentino', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Fuet', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Mix Parrillero', 'stock': 0, 'uni': 'un', 'precio': 9000}, {'nombre': 'recorte cecina', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Pichanga', 'stock': 0, 'uni': 'un', 'precio': 4200}, {'nombre': 'Jamon de Campo OFERTA', 'stock': 0, 'uni': 'un', 'precio': 3000}, {'nombre': 'Lomo Kassler Pieza', 'stock': 0, 'uni': 'un', 'precio': 13000}, {'nombre': 'Pate de campo', 'stock': 0, 'uni': 'un', 'precio': 1500}, {'nombre': 'Pate de Teewurst', 'stock': 0, 'uni': 'un', 'precio': 2200}, {'nombre': 'Ahumado laminado', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Prietas Normales', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'Longaniza de campo', 'stock': 0, 'uni': 'un', 'precio': 4200}, {'nombre': 'Longaniza', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Chorizo Parrillero', 'stock': 0, 'uni': 'un', 'precio': 3700}, {'nombre': 'Recorte de tocino', 'stock': 0, 'uni': 'un', 'precio': 4800}, {'nombre': 'Costillitas', 'stock': 0, 'uni': 'un', 'precio': 7000}, {'nombre': 'Vienesa', 'stock': 0, 'uni': 'un', 'precio': 6900}, {'nombre': 'Chorizo Sarta', 'stock': 0, 'uni': 'un', 'precio': 4000}, {'nombre': 'Patita chancho', 'stock': 0, 'uni': 'un', 'precio': 4500}];
+const catalogoInicial=[{'nombre': 'Pernil', 'stock': 0, 'uni': 'un', 'precio': 0}, {'nombre': 'Arrollado', 'stock': 0, 'uni': 'un', 'precio': 0}, {'nombre': 'Costillar Ahumado', 'stock': 0, 'uni': 'un', 'precio': 0}, {'nombre': 'Despunte Rionajo', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'Despunte Salame', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'riojano laminado', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'Salamin Paprika', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Prietas con nuez', 'stock': 0, 'uni': 'un', 'precio': 5500}, {'nombre': 'Butifarra', 'stock': 0, 'uni': 'un', 'precio': 5500}, {'nombre': 'Chorizo picante', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Tocino Laminado', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Chorizo Argentino', 'stock': 0, 'uni': 'un', 'precio': 4900}, {'nombre': 'Fuet', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Mix Parrillero', 'stock': 0, 'uni': 'un', 'precio': 9000}, {'nombre': 'recorte cecina', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Pichanga', 'stock': 0, 'uni': 'un', 'precio': 4200}, {'nombre': 'Jamon de Campo OFERTA', 'stock': 0, 'uni': 'un', 'precio': 3000}, {'nombre': 'Lomo Kassler Pieza', 'stock': 0, 'uni': 'un', 'precio': 13000}, {'nombre': 'Pate de campo', 'stock': 0, 'uni': 'un', 'precio': 1500}, {'nombre': 'Pate de Teewurst', 'stock': 0, 'uni': 'un', 'precio': 2200}, {'nombre': 'Ahumado laminado', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Prietas Normales', 'stock': 0, 'uni': 'un', 'precio': 4300}, {'nombre': 'Longaniza de campo', 'stock': 0, 'uni': 'un', 'precio': 4200}, {'nombre': 'Longaniza', 'stock': 0, 'uni': 'un', 'precio': 3500}, {'nombre': 'Chorizo Parrillero', 'stock': 0, 'uni': 'un', 'precio': 3700}, {'nombre': 'Recorte de tocino', 'stock': 0, 'uni': 'un', 'precio': 4800}, {'nombre': 'Costillitas', 'stock': 0, 'uni': 'un', 'precio': 7000}, {'nombre': 'Vienesa', 'stock': 0, 'uni': 'un', 'precio': 6900}, {'nombre': 'Chorizo Sarta', 'stock': 0, 'uni': 'un', 'precio': 4000}, {'nombre': 'Patita chancho', 'stock': 0, 'uni': 'un', 'precio': 4500}];
 let db=null,listo=false,ocupado=false;
 const plata=n=>'$'+Math.round(n).toLocaleString('es-CL');
 
@@ -90,7 +92,13 @@ const dia=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 // Pedidos antiguos sin fecha: se toma la de creación, guardada en su identificador
 const fechaDe=(id,o)=>{if(o.fecha)return o.fecha;const d=new Date(parseInt(id.slice(0,-4),36));return d.getFullYear()>2000?dia(d):''};
 const verFecha=f=>f?f.split('-').reverse().join('-'):'sin fecha';
-const totalDe=o=>o.items.reduce((s,i)=>s+Math.round(i.cant*i.precio),0);
+const sub=i=>i.total??Math.round(i.cant*i.precio);
+// Peso de una pieza: solo informativo, el precio lo pone el usuario
+const pesoTxt=x=>$('verKg').checked&&x?.kg?` (${x.kg} kg)`:'';
+const cantTxt=i=>$('verKg').checked&&i.pieza?.kg?`${i.pieza.kg} kg`:`${i.cant} ${i.uni}`;
+const totalDe=o=>o.items.reduce((s,i)=>s+sub(i),0);
+const porPieza=p=>!!p&&(p.porPieza||['arrollado','pernil','costillar ahumado'].includes(p.nombre.trim().toLowerCase()));
+const piezasDe=p=>porPieza(p)?p.piezas||[]:[];
 const num=n=>Math.round(n*100)/100;
 const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -114,16 +122,16 @@ async function guardar(col,id,val){
 }
 async function devolver(it){
   const p=data.productos[it.pid];
-  if(p&&p.uni===it.uni)await guardar('productos',it.pid,{...p,stock:num(p.stock+it.cant)});
+  if(p&&it.pieza&&porPieza(p))await guardar('productos',it.pid,{...p,stock:piezasDe(p).length+1,piezas:[...piezasDe(p),{...it.pieza}]});
+  else if(p&&p.uni===it.uni&&!porPieza(p))await guardar('productos',it.pid,{...p,stock:num(p.stock+it.cant)});
 }
 
-const conPrecioEspecial=p=>!!p&&['arrollado','pernil','costillar ahumado'].includes(p.nombre.trim().toLowerCase());
-let claveEsp='';
 function precioCliente(){
-  const p=data.productos[$('sel').value],ver=conPrecioEspecial(p),cli=$('cli').value.trim().toLowerCase();
-  $('cajaEsp').hidden=!ver;$('pesp').required=ver;$('pesp').disabled=!ver;
-  const clave=ver?JSON.stringify([$('sel').value,cli,p.precio,p.especiales?.[cli]]):'';
-  if(clave!==claveEsp){claveEsp=clave;$('pesp').value=ver?(p.especiales?.[cli]??p.precio):''}
+  const p=data.productos[$('sel').value],pp=porPieza(p),ps=$('pieza'),antes=ps.value;
+  ps.replaceChildren(new Option('Elegir pieza',''),...piezasDe(p).map((x,i)=>new Option(`Pieza ${i+1}${pesoTxt(x)}: ${plata(x.precio)}`,x.id)));
+  ps.value=[...ps.options].some(o=>o.value===antes)?antes:'';
+  ps.hidden=ps.disabled=!pp;ps.required=pp;
+  $('cant').hidden=$('cant').disabled=pp;
 }
 
 async function copiar(b,texto){
@@ -137,7 +145,7 @@ async function copiar(b,texto){
 function botonCopiar(id,o){
   const b=el('button','Copiar detalle');b.type='button';
   b.onclick=()=>copiar(b,[`${o.nombre} (${verFecha(fechaDe(id,o))})`,
-    ...o.items.map(i=>`• ${i.nombre}: ${i.cant} ${i.uni} = ${plata(i.cant*i.precio)}`),
+    ...o.items.map(i=>`• ${i.nombre}: ${cantTxt(i)} = ${plata(sub(i))}`),
     `Total: ${plata(totalDe(o))}`].join('\n'));
   return b;
 }
@@ -152,30 +160,53 @@ function editar(id,p,f){
   const uni=el('select');uni.append(new Option('kg','kg'),new Option('unidades','un'));
   campo('Unidad',p.uni,null,uni);
   const pre=campo('Precio',p.precio,'number');pre.step='1';
+  if(porPieza(p))[stk,uni,pre].forEach(c=>c.parentElement.hidden=true);
   const ok=el('button','Guardar cambios','p'),no=el('button','Cancelar');ok.type=no.type='button';
   ok.onclick=()=>hacer(async()=>{
     const nombre=nom.value.trim();
     if(!nombre||stk.value===''||pre.value===''||+stk.value<0||+pre.value<0){aviso('Completa todos los campos con valores válidos.');return}
     if(Object.entries(data.productos).some(([k,x])=>k!==id&&x.nombre.toLowerCase()===nombre.toLowerCase())){aviso('Ya existe un producto con ese nombre.');return}
-    await guardar('productos',id,{...data.productos[id],nombre,stock:num(+stk.value),uni:uni.value,precio:+pre.value});
+    const act=data.productos[id];
+    await guardar('productos',id,{...act,nombre,stock:num(+stk.value),uni:uni.value,precio:+pre.value});
   });
   no.onclick=()=>pintar();
   panel.append(ok,no);f.append(panel);nom.focus();
 }
 
+let abierta='';
+function panelPieza(id,p){
+  const panel=el('div',null,'fila');panel.style.flexBasis='100%';
+  const l=el('label','Precio de la pieza','campo'),pre=el('input');pre.type='number';pre.min='1';pre.step='1';l.append(pre);
+  const lk=el('label','Peso (kg)','campo'),kg=el('input');kg.type='number';kg.min='0.01';kg.step='0.01';lk.append(kg);
+  const ok=el('button','Guardar pieza','p'),no=el('button','Cerrar');ok.type=no.type='button';
+  ok.onclick=()=>hacer(async()=>{
+    const v=Math.round(+pre.value);
+    if(!(v>0)){aviso('Ingresa el precio de la pieza.');return}
+    const act=data.productos[id],piezas=[...piezasDe(act),{id:nuevoId(),precio:v,...($('verKg').checked&&+kg.value>0?{kg:num(+kg.value)}:{})}];
+    await guardar('productos',id,{...act,porPieza:true,uni:'un',stock:piezas.length,piezas});
+  });
+  no.onclick=()=>{abierta='';pintar()};
+  if($('verKg').checked)panel.append(lk);
+  panel.append(l,ok,no);setTimeout(()=>($('verKg').checked?kg:pre).focus());
+  return panel;
+}
+
 function pintar(){
+  // Pernil, Arrollado y Costillar Ahumado ya no usan kg: la cantidad es el número de piezas
+  for(const p of Object.values(data.productos))if(porPieza(p))Object.assign(p,{porPieza:true,uni:'un',stock:(p.piezas||[]).length});
   const prods=Object.entries(data.productos).sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre));
   const sel=$('sel'),antes=sel.value;
-  sel.replaceChildren(new Option('Elegir producto',''),...prods.filter(([,p])=>p.stock>0).map(([id,p])=>new Option(`${p.nombre}: ${plata(p.precio)} (quedan ${p.stock} ${p.uni})`,id)));
+  sel.replaceChildren(new Option('Elegir producto',''),...prods.filter(([,p])=>p.stock>0).map(([id,p])=>new Option(porPieza(p)?`${p.nombre} (quedan ${p.stock})`:`${p.nombre}: ${plata(p.precio)} (quedan ${p.stock} ${p.uni})`,id)));
   sel.value=data.productos[antes]?.stock>0?antes:'';
   precioCliente();
 
   $('productos').replaceChildren(...prods.map(([id,p])=>{
     const f=el('div',null,'item fila');
     f.dataset.nombre=p.nombre;
-    const sumar=el('button','＋ Sumar stock');
+    const sumar=el('button',porPieza(p)?'＋ Agregar pieza':'＋ Sumar stock');
     sumar.type='button';
     sumar.onclick=()=>{
+      if(porPieza(p)){abierta=id;sumar.disabled=true;f.append(panelPieza(id,p));return}
       const panel=el('div',null,'fila');
       const cantidad=el('input');
       cantidad.type='number';cantidad.min='0.01';cantidad.step=p.uni==='kg'?'0.01':'1';
@@ -198,12 +229,21 @@ function pintar(){
       f.append(panel);
       cantidad.focus();
     };
-    f.append(el('span',`${p.nombre}: ${p.stock} ${p.uni}${p.stock>0?'':' (agotado)'}`),el('b',plata(p.precio)),
+    f.append(el('span',`${p.nombre}: ${p.stock} ${porPieza(p)?'piezas':p.uni}${p.stock>0?'':' (agotado)'}`),el('b',porPieza(p)?'':plata(p.precio)),
       sumar,
       boton('Editar',()=>{}),
       boton('Borrar',()=>guardar('productos',id,null),'',true));
     const be=[...f.children].find(c=>c.textContent==='Editar');
-    be.onclick=()=>{be.disabled=true;editar(id,p,f)};
+    be.onclick=()=>{abierta='';be.disabled=true;editar(id,p,f)};
+    for(const [i,x] of piezasDe(p).entries()){
+      const l=el('div',null,'fila');l.style.flexBasis='100%';
+      l.append(el('span',`Pieza ${i+1}${pesoTxt(x)}: ${plata(x.precio)}`),boton('Quitar',async()=>{
+        const act=data.productos[id];
+        await guardar('productos',id,{...act,stock:piezasDe(act).length-1,piezas:piezasDe(act).filter(y=>y.id!==x.id)});
+      },'',true));
+      f.append(l);
+    }
+    if(abierta===id&&porPieza(p))sumar.onclick();
     return f;
   }));
   if(!prods.length)$('productos').append(el('p','Agrega tu primer producto arriba.','vacio'));
@@ -220,7 +260,7 @@ function pintar(){
     const h=t.insertRow();['Producto','Cantidad','Precio','Subtotal',''].forEach((x,i)=>h.append(el('th',x,i?'n':'')));
     o.items.forEach((it,k)=>{
       const r=t.insertRow();
-      [it.nombre,`${it.cant} ${it.uni}`,plata(it.precio),plata(it.cant*it.precio)].forEach((x,i)=>r.append(el('td',x,i?'n':'')));
+      [it.nombre,cantTxt(it),plata(it.precio),plata(sub(it))].forEach((x,i)=>r.append(el('td',x,i?'n':'')));
       const q=boton('✕',async()=>{
         const items=o.items.filter((_,j)=>j!==k);
         await guardar('pedidos',id,items.length?{...o,items}:null);
@@ -244,7 +284,7 @@ function pintar(){
     cab.append(el('span',`${verFecha(fechaDe(id,o))}, ${o.nombre}`),el('b',plata(totalDe(o))));
     const acc=el('div',null,'fila');
     acc.append(botonCopiar(id,o),boton('Marcar pagado',()=>guardar('pedidos',id,{...o,pagado:true}),'si'));
-    caja.append(cab,el('p',o.items.map(i=>`${i.nombre} (${i.cant} ${i.uni})`).join(', ')),acc);
+    caja.append(cab,el('p',o.items.map(i=>`${i.nombre} (${cantTxt(i)})`).join(', ')),acc);
     return caja;
   }));
   if(!deben.length)$('deben').append(el('p','Nadie te debe.','vacio'));
@@ -257,22 +297,25 @@ $('fs').onsubmit=e=>{e.preventDefault();hacer(async()=>{
   const id=Object.keys(data.productos).find(k=>data.productos[k].nombre.toLowerCase()===nombre.toLowerCase())||nuevoId();
   const anterior=data.productos[id];
   const stock=$('stk').value===''?(anterior?.stock??0):num(+$('stk').value);
+  if(porPieza(anterior||{nombre})){aviso('A este producto se le agregan piezas con "＋ Agregar pieza" en la lista de abajo.');return}
   await guardar('productos',id,{...anterior,nombre,stock,uni:$('uni').value,precio:+$('pre').value});
   e.target.reset();
 })};
 
 $('fp').onsubmit=e=>{e.preventDefault();hacer(async()=>{
-  const nombre=$('cli').value.trim(),pid=$('sel').value,p=data.productos[pid],cant=num(+$('cant').value);
-  if(!nombre||!p||!(cant>0))return;
+  const nombre=$('cli').value.trim(),pid=$('sel').value,p=data.productos[pid];
+  if(!nombre||!p)return;
+  const pp=porPieza(p),x=piezasDe(p).find(y=>y.id===$('pieza').value);
+  if(pp&&!x){aviso('Elige una pieza.');return}
+  const cant=pp?1:num(+$('cant').value);
+  if(!(cant>0))return;
   if(cant>p.stock)throw alertaStock(p);
-  const especial=conPrecioEspecial(p),precio=especial?+$('pesp').value:p.precio;
-  if(!(precio>0))return;
-  const especiales={...p.especiales};
-  if(especial){const c=nombre.toLowerCase();if(precio===p.precio)delete especiales[c];else especiales[c]=precio}
-  const hallado=Object.entries(data.pedidos).find(([k,o])=>!o.pagado&&o.nombre.toLowerCase()===nombre.toLowerCase()&&fechaDe(k,o)===$('fec').value);
+  const c=nombre.toLowerCase(),precio=pp?x.precio:p.precio;
+  const hallado=Object.entries(data.pedidos).find(([k,o])=>!o.pagado&&o.nombre.toLowerCase()===c&&fechaDe(k,o)===$('fec').value);
   const [id,o]=hallado||[nuevoId(),{nombre,fecha:$('fec').value,pagado:false,items:[]}];
-  await guardar('pedidos',id,{...o,items:[...o.items,{pid,nombre:p.nombre,uni:p.uni,precio,cant}]});
-  await guardar('productos',pid,{...p,especiales,stock:num(p.stock-cant)});
+  const item={pid,nombre:p.nombre,uni:p.uni,precio,cant,...(x?{pieza:{...x}}:{})};
+  await guardar('pedidos',id,{...o,items:[...o.items,item]});
+  await guardar('productos',pid,{...p,stock:num(p.stock-cant),...(x?{piezas:piezasDe(p).filter(y=>y.id!==x.id)}:{})});
   $('cant').value='';$('sel').value='';precioCliente();
 })};
 // Stock insuficiente: se muestra después del manejo de errores
@@ -284,6 +327,13 @@ for(const [b,v] of vistas)$(b).onclick=()=>{
 };
 
 $('fec').value=dia(new Date());
+function ponerTema(t){t?document.documentElement.dataset.theme=t:delete document.documentElement.dataset.theme}
+try{$('tema').value=localStorage.getItem('cecinas-tema')||''}catch(e){}
+ponerTema($('tema').value);
+$('tema').onchange=()=>{ponerTema($('tema').value);try{localStorage.setItem('cecinas-tema',$('tema').value)}catch(e){}};
+try{$('verKg').checked=localStorage.getItem('cecinas-kg')==='1'}catch(e){}
+$('verKg').onchange=()=>{try{localStorage.setItem('cecinas-kg',$('verKg').checked?'1':'0')}catch(e){}pintar()};
+$('cfg').onclick=()=>{const v=$('panelCfg').hidden;$('panelCfg').hidden=!v;$('cfg').setAttribute('aria-expanded',v)};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 // Busca sin distinguir mayúsculas ni tildes (la ñ también equivale a n)
 function filtrar(){
@@ -299,7 +349,7 @@ function filtrar(){
 $('buscar').oninput=filtrar;
 
 $('orden').onchange=pintar;
-$('sel').onchange=$('cli').oninput=precioCliente;
+$('sel').onchange=$('pieza').onchange=$('cli').oninput=precioCliente;
 
 (async()=>{
   try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
